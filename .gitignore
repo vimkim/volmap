@@ -6,3 +6,6 @@ recovered/
 /web/playwright-report/
 /web/test-results/
 /prompt.md
+assets/readme/source/*.finalize*.json
+assets/readme/source/*.delivery.json
+.archify/

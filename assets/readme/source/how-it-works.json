@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Volmap read-only inspection architecture",
+    "locale": "en",
+    "output": "how-it-works.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/vimkim/volmap.git",
+      "provider": "github",
+      "revision": "c9ed4ccaae4310fad380384a5808ee1e14e8d14c"
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "volumes",
+      "type": "database",
+      "icon": "database",
+      "label": "CUBRID Volumes",
+      "sublabel": "--database or --vinf",
+      "row": 0,
+      "col": 0,
+      "sources": [
+        { "path": "src/source.rs", "line": 16, "end_line": 34 }
+      ]
+    },
+    {
+      "id": "inspector_sock",
+      "type": "external",
+      "icon": "lock",
+      "label": "Inspector Socket",
+      "sublabel": "optional pgbuf producer",
+      "row": 1,
+      "col": 0,
+      "sources": [
+        { "path": "src/web/observations/socket.rs", "line": 1, "end_line": 35 }
+      ]
+    },
+    {
+      "id": "broker",
+      "type": "security",
+      "icon": "security",
+      "label": "Observation Broker",
+      "sublabel": "opt-in, identity verified",
+      "row": 2,
+      "col": 0,
+      "sources": [
+        { "path": "src/web/observations.rs", "line": 148, "end_line": 177 },
+        { "path": "src/web/observations.rs", "line": 214, "end_line": 245 }
+      ]
+    },
+    {
+      "id": "source_io",
+      "type": "backend",
+      "icon": "search",
+      "label": "Source Discovery",
+      "sublabel": "positional read-only I/O",
+      "row": 0,
+      "col": 1,
+      "sources": [
+        { "path": "src/source.rs", "line": 97, "end_line": 105 },
+        { "path": "src/source.rs", "line": 350, "end_line": 370 }
+      ]
+    },
+    {
+      "id": "follow",
+      "type": "backend",
+      "icon": "sync",
+      "label": "LiveSource Follow",
+      "sublabel": "poll + debounce gens",
+      "row": 0,
+      "col": 2,
+      "sources": [
+        { "path": "src/follow.rs", "line": 28, "end_line": 79 },
+        { "path": "src/follow.rs", "line": 120, "end_line": 150 }
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "type": "backend",
+      "icon": "flag",
+      "label": "Typed Diagnostics",
+      "sublabel": "outcomes + coverage",
+      "row": 0,
+      "col": 3,
+      "sources": [
+        { "path": "src/diagnostics.rs", "line": 532, "end_line": 575 }
+      ]
+    },
+    {
+      "id": "decoders",
+      "type": "backend",
+      "icon": "key",
+      "label": "Format & TDE Decoders",
+      "sublabel": "develop / feat-oos + key",
+      "row": 1,
+      "col": 1,
+      "sources": [
+        { "path": "src/format/mod.rs", "line": 26, "end_line": 66 },
+        { "path": "src/tde.rs", "line": 160, "end_line": 170 },
+        { "path": "src/tde.rs", "line": 212, "end_line": 220 }
+      ]
+    },
+    {
+      "id": "inspection",
+      "type": "backend",
+      "icon": "server",
+      "label": "Inspection Engine",
+      "sublabel": "GraphView revision seam",
+      "row": 1,
+      "col": 2,
+      "sources": [
+        { "path": "src/inspection.rs", "line": 1720, "end_line": 1745 }
+      ]
+    },
+    {
+      "id": "projection",
+      "type": "backend",
+      "icon": "doc",
+      "label": "Projection Layer",
+      "sublabel": "selectors + redaction",
+      "row": 1,
+      "col": 3,
+      "sources": [
+        { "path": "src/projection.rs", "line": 982, "end_line": 1045 },
+        { "path": "src/projection.rs", "line": 1158, "end_line": 1200 }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "frontend",
+      "icon": "terminal",
+      "label": "CLI Adapter",
+      "sublabel": "summary / map / inspect",
+      "row": 2,
+      "col": 1,
+      "sources": [
+        { "path": "src/cli.rs", "line": 42, "end_line": 60 },
+        { "path": "src/cli.rs", "line": 338, "end_line": 364 }
+      ]
+    },
+    {
+      "id": "tui",
+      "type": "frontend",
+      "icon": "eye",
+      "label": "Terminal UI",
+      "sublabel": "Volume -> Sector -> Page",
+      "row": 2,
+      "col": 2,
+      "sources": [
+        { "path": "src/tui.rs", "line": 1, "end_line": 40 }
+      ]
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "icon": "globe",
+      "label": "Web & HTML Export",
+      "sublabel": "Axum + React / report",
+      "row": 2,
+      "col": 3,
+      "sources": [
+        { "path": "src/web.rs", "line": 116, "end_line": 145 },
+        { "path": "src/web.rs", "line": 230, "end_line": 261 },
+        { "path": "src/export.rs", "line": 59, "end_line": 85 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "core",
+      "kind": "region",
+      "label": "Read-only inspection core",
+      "wraps": ["source_io", "follow", "diagnostics", "decoders", "inspection", "projection"]
+    },
+    {
+      "id": "overlay",
+      "kind": "security-group",
+      "label": "Optional runtime overlay",
+      "wraps": ["broker"]
+    },
+    {
+      "id": "adapters",
+      "kind": "region",
+      "label": "Presentation adapters",
+      "wraps": ["cli", "tui", "web"]
+    }
+  ],
+  "connections": [
+    { "id": "vol-to-source", "from": "volumes", "to": "source_io", "label": "read pages", "variant": "emphasis" },
+    { "id": "source-to-dec", "from": "source_io", "to": "decoders", "label": "raw pages", "variant": "emphasis" },
+    { "id": "source-to-follow", "from": "source_io", "to": "follow", "label": "fingerprint", "variant": "dashed" },
+    { "id": "dec-to-insp", "from": "decoders", "to": "inspection", "label": "typed facts", "variant": "emphasis" },
+    { "id": "follow-to-insp", "from": "follow", "to": "inspection", "label": "rescan gen", "variant": "dashed" },
+    { "id": "insp-to-diag", "from": "inspection", "to": "diagnostics", "label": "evidence" },
+    { "id": "insp-to-proj", "from": "inspection", "to": "projection", "label": "GraphView", "variant": "emphasis" },
+    { "id": "proj-to-cli", "from": "projection", "to": "cli", "label": "JSON / human" },
+    { "id": "proj-to-tui", "from": "projection", "to": "tui", "label": "TUI frames" },
+    { "id": "proj-to-web", "from": "projection", "to": "web", "label": "API + HTML", "variant": "emphasis" },
+    { "id": "sock-to-broker", "from": "inspector_sock", "to": "broker", "label": "Unix stream", "variant": "security" },
+    { "id": "broker-to-web", "from": "broker", "to": "web", "label": "overlay only", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Pinned Formats & Safety",
+      "items": [
+        "CLI defaults to develop; pass --format-profile feat-oos for OOS volumes",
+        "Forbids unsafe Rust (#![forbid(unsafe_code)]) and never writes to volumes"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Runtime Overlay Isolation",
+      "items": [
+        "Requires --runtime-page-buffer and --runtime-socket on loopback or explicit IPv4",
+        "Never modifies disk inspection facts, outcomes, revisions, TUI, or HTML exports"
+      ]
+    }
+  ]
+}
